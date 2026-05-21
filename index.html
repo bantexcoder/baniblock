@@ -7,44 +7,41 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;600&display=swap');
 
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+
         body {
-            margin: 0;
             font-family: 'Inter', sans-serif;
             background: url('https://i.imgur.com/fnZDXQG.jpeg') no-repeat center center fixed;
             background-size: cover;
-            color: #ffffff;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            color: white;
         }
 
-        body::before {
-            content: "";
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: -1;
-        }
+        /* Canvas til stjerneregn */
+        #canvas { position: absolute; top: 0; left: 0; z-index: 0; }
 
         .card {
-            background: rgba(0, 0, 0, 0.4);
+            background: rgba(0, 0, 0, 0.5);
             backdrop-filter: blur(15px);
             padding: 3rem;
             border-radius: 20px;
             text-align: center;
             border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.8);
             width: 350px;
+            position: relative;
+            z-index: 1;
         }
 
-        h1 { font-weight: 300; margin-bottom: 0.5rem; letter-spacing: 3px; font-size: 2rem; }
+        h1 { font-weight: 300; margin-bottom: 0.5rem; letter-spacing: 4px; font-size: 2.2rem; }
         .status { font-size: 0.9rem; color: #ccc; margin-bottom: 2.5rem; }
 
         .btn {
             display: block;
-            width: 250px; /* Fast bredde gør dem ens */
-            margin: 15px auto; /* Centrerer knapperne */
+            width: 250px;
+            margin: 15px auto;
             padding: 15px;
             border-radius: 12px;
             border: none;
@@ -58,27 +55,16 @@
             letter-spacing: 1px;
         }
 
-        /* Glowing effekt */
-        .copy-btn { 
-            background: #2563eb; 
-            box-shadow: 0 0 15px rgba(37, 99, 235, 0.6);
-        }
-        .copy-btn:hover { 
-            background: #1d4ed8; 
-            box-shadow: 0 0 25px rgba(37, 99, 235, 0.8);
-        }
+        .copy-btn { background: #2563eb; box-shadow: 0 0 15px rgba(37, 99, 235, 0.6); }
+        .copy-btn:hover { background: #1d4ed8; box-shadow: 0 0 25px rgba(37, 99, 235, 0.9); transform: scale(1.02); }
 
-        .discord-btn { 
-            background: #5865F2; 
-            box-shadow: 0 0 15px rgba(88, 101, 242, 0.6);
-        }
-        .discord-btn:hover { 
-            background: #4752C4; 
-            box-shadow: 0 0 25px rgba(88, 101, 242, 0.8);
-        }
+        .discord-btn { background: #5865F2; box-shadow: 0 0 15px rgba(88, 101, 242, 0.6); }
+        .discord-btn:hover { background: #4752C4; box-shadow: 0 0 25px rgba(88, 101, 242, 0.9); transform: scale(1.02); }
     </style>
 </head>
 <body>
+
+    <canvas id="canvas"></canvas>
 
     <div class="card">
         <h1>BANIBLOCK</h1>
@@ -89,6 +75,32 @@
     </div>
 
     <script>
+        // --- STJERNE ANIMATION ---
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let stars = [];
+        for(let i = 0; i < 150; i++) {
+            stars.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, size: Math.random()*1.5 });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "white";
+            stars.forEach(s => {
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI*2);
+                ctx.fill();
+                s.y += 0.5; // Hastighed
+                if(s.y > canvas.height) s.y = 0;
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        // --- SERVER STATUS & COPY ---
         fetch('https://api.mcsrvstat.us/2/mc.baniblock.dk')
             .then(response => response.json())
             .then(data => {
@@ -107,7 +119,7 @@
             navigator.clipboard.writeText(ip);
             const btn = document.querySelector('.copy-btn');
             const originalText = btn.innerHTML;
-            btn.innerHTML = "IP Kopieret!";
+            btn.innerHTML = "Kopieret!";
             setTimeout(() => btn.innerHTML = originalText, 2000);
         }
     </script>
